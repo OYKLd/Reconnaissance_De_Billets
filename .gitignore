@@ -1,0 +1,15 @@
+# Environnement virtuel (se réinstalle avec requirements.txt)
+.venv/
+
+# Fichiers temporaires de Python
+__pycache__/
+*.pyc
+
+# Fichiers système et éditeur
+.vscode/
+Thumbs.db
+desktop.ini
+
+# Photos : exclues pour l'instant (trop lourdes en taille originale).
+# On décidera en Phase 3 comment publier une version allégée du dataset.
+data/
