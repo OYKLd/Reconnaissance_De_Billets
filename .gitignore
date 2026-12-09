@@ -10,6 +10,6 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
-# Photos : exclues pour l'instant (trop lourdes en taille originale).
-# On décidera en Phase 3 comment publier une version allégée du dataset.
-data/
+# Photos brutes de l'iPhone : lourdes et avec métadonnées (dont la position GPS).
+# Seules les copies réduites de data/train_val et data/test sont publiées.
+data/brut/
