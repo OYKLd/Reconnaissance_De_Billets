@@ -30,7 +30,7 @@ transformation_entrainement = transforms.Compose([
     transforms.RandomApply([transforms.RandomRotation((180, 180))], p=0.3),
     transforms.RandomRotation(15),
     transforms.RandomPerspective(distortion_scale=0.2, p=0.5),
-    transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.2, hue=0.02),
+    transforms.ColorJitter(brightness=0.6, contrast=0.5, saturation=0.3, hue=0.02),  # soleil / ombre
     transforms.ToTensor(),
     transforms.Normalize(MOYENNE_IMAGENET, ECART_TYPE_IMAGENET),
 ])
