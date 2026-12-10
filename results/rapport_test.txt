@@ -1,0 +1,30 @@
+Évaluation sur 50 photos de test (data/test)
+Modèle : models/modele_billets.pth
+
+=== Sans seuil (classe la plus probable) ===
+Accuracy : 48.0% (24/50 bonnes réponses)
+
+              precision    recall  f1-score   support
+
+       500 F      1.000     0.700     0.824        10
+     1 000 F      0.308     0.800     0.444        10
+     2 000 F      0.750     0.300     0.429        10
+     5 000 F      1.000     0.200     0.333        10
+    10 000 F      0.364     0.400     0.381        10
+
+    accuracy                          0.480        50
+   macro avg      0.684     0.480     0.482        50
+weighted avg      0.684     0.480     0.482        50
+
+Matrice de confusion (lignes = vraie classe, colonnes = classe prédite) :
+['500 F', '1 000 F', '2 000 F', '5 000 F', '10 000 F']
+[[7 3 0 0 0]
+ [0 8 0 0 2]
+ [0 4 3 0 3]
+ [0 6 0 2 2]
+ [0 5 1 0 4]]
+
+=== Avec le seuil de confiance (90%) ===
+Valeur affichée et juste  : 14
+Valeur affichée mais FAUSSE : 5
+« Reprends la photo »     : 31

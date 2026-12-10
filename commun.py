@@ -72,12 +72,20 @@ class DatasetBillets(Dataset):
 
 
 # 4. Le modèle
-def creer_modele(pre_entraine=True):
+def creer_modele(pre_entraine=True, blocs_degeles=0):
+    """
+    MobileNetV2 pré-entraîné sur ImageNet, avec une nouvelle couche de sortie à 5 classes.
+    blocs_degeles = nombre de derniers blocs de `features` qui continuent d'apprendre
+    (0 = tout `features` est gelé, seule la couche de sortie apprend).
+    """
     poids = MobileNet_V2_Weights.IMAGENET1K_V1 if pre_entraine else None
     modele = mobilenet_v2(weights=poids)
 
     for parametre in modele.features.parameters():
         parametre.requires_grad = False
+    if blocs_degeles > 0:
+        for parametre in modele.features[-blocs_degeles:].parameters():
+            parametre.requires_grad = True
 
     modele.classifier[1] = nn.Linear(modele.last_channel, len(CLASSES))
     return modele

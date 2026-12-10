@@ -84,7 +84,11 @@ def main():
     parser.add_argument("--donnees", default="data/train_val", help="dossier contenant <classe>/")
     parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--batch", type=int, default=16)
-    parser.add_argument("--lr", type=float, default=1e-3, help="learning rate")
+    parser.add_argument("--lr", type=float, default=1e-3, help="learning rate de la couche de sortie")
+    parser.add_argument("--degeler", type=int, default=0,
+                        help="nombre de derniers blocs de MobileNetV2 à ré-entraîner (0 = aucun)")
+    parser.add_argument("--lr-blocs", type=float, default=1e-4,
+                        help="learning rate (plus petit) des blocs dégelés")
     parser.add_argument("--sortie", default="models/modele_billets.pth")
     args = parser.parse_args()
 
@@ -112,10 +116,17 @@ def main():
         batch_size=args.batch, shuffle=False)
 
     # 2. Modèle, fonction de perte, optimiseur
-    modele = creer_modele(pre_entraine=True)
+    modele = creer_modele(pre_entraine=True, blocs_degeles=args.degeler)
     fonction_perte = nn.CrossEntropyLoss()
-    parametres_entrainables = [p for p in modele.parameters() if p.requires_grad]
-    optimiseur = torch.optim.Adam(parametres_entrainables, lr=args.lr)
+    # Deux groupes de paramètres : la couche de sortie (neuve) apprend vite,
+    # les blocs dégelés (déjà bons sur ImageNet) sont seulement ajustés doucement.
+    groupes = [{"params": modele.classifier.parameters(), "lr": args.lr}]
+    if args.degeler > 0:
+        blocs = [p for p in modele.features[-args.degeler:].parameters()]
+        groupes.append({"params": blocs, "lr": args.lr_blocs})
+    optimiseur = torch.optim.Adam(groupes)
+    nb_entrainables = sum(p.numel() for p in modele.parameters() if p.requires_grad)
+    print(f"Blocs dégelés : {args.degeler} | paramètres entraînés : {nb_entrainables}")
 
     # 3. Boucle d'entraînement
     Path(args.sortie).parent.mkdir(parents=True, exist_ok=True)
@@ -140,6 +151,7 @@ def main():
                 "etat_modele": modele.state_dict(),
                 "classes": CLASSES,
                 "epoch": epoch,
+                "blocs_degeles": args.degeler,
                 "validation": [[str(chemin), classe] for chemin, classe in echantillons_val],
             }, args.sortie)
             message = "  <- meilleur modèle sauvegardé"
