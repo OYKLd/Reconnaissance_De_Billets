@@ -13,3 +13,6 @@ desktop.ini
 # Photos brutes de l'iPhone : lourdes et avec métadonnées (dont la position GPS).
 # Seules les copies réduites de data/train_val et data/test sont publiées.
 data/brut/
+.agents/
+.claude/
+models/modele_gele_40ep.pth
